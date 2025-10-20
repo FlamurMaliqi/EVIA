@@ -1,0 +1,116 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: evia-postgres-prod
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-evia_db}
+      POSTGRES_USER: ${POSTGRES_USER:-evia_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-evia_user} -d ${POSTGRES_DB:-evia_db}"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - evia-network
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: evia-redis-prod
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD}
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - evia-network
+
+  # Backend API
+  backend:
+    build:
+      context: ./EVIA-backend
+      dockerfile: Dockerfile
+    container_name: evia-backend-prod
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-evia_user}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-evia_db}
+      - REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379/
+      - SECRET_KEY=${SECRET_KEY}
+      - ALGORITHM=${ALGORITHM:-HS256}
+      - ACCESS_TOKEN_EXPIRE_MINUTES=${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
+      - DEEPGRAM_API_KEY=${DEEPGRAM_API_KEY}
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - GROQ_MODEL=${GROQ_MODEL:-llama-3.3-70b-versatile}
+      - FRONTEND_URL=${FRONTEND_URL}
+      - BACKEND_WS_PORT=${BACKEND_WS_PORT:-5001}
+      - HOST=0.0.0.0
+      - PORT=8000
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - DEBUG=False
+      - RELOAD=false
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - evia-network
+
+  # Frontend Application
+  frontend:
+    build:
+      context: ./EVIA-frontend
+      dockerfile: Dockerfile
+    container_name: evia-frontend-prod
+    environment:
+      - VITE_BACKEND_URL=${VITE_BACKEND_URL}
+      - VITE_WS_URL=${VITE_WS_URL}
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - evia-network
+
+  # Nginx Reverse Proxy
+  nginx:
+    image: nginx:alpine
+    container_name: evia-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./nginx/ssl:/etc/nginx/ssl
+    depends_on:
+      - frontend
+      - backend
+    restart: unless-stopped
+    networks:
+      - evia-network
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  evia-network:
+    driver: bridge

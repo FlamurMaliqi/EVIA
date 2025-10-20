@@ -1,0 +1,106 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: evia-postgres
+    environment:
+      POSTGRES_DB: evia_db
+      POSTGRES_USER: evia_user
+      POSTGRES_PASSWORD: evia_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U evia_user -d evia_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - evia-network
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: evia-redis
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - evia-network
+
+  # Backend API
+  backend:
+    build:
+      context: ./EVIA-backend
+      dockerfile: Dockerfile
+    container_name: evia-backend
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://evia_user:evia_password@postgres:5432/evia_db
+      - REDIS_URL=redis://redis:6379/
+      - SECRET_KEY=your-super-secret-key-change-in-production
+      - ALGORITHM=HS256
+      - ACCESS_TOKEN_EXPIRE_MINUTES=30
+      - DEEPGRAM_API_KEY=your-deepgram-api-key-here
+      - GROQ_API_KEY=your-groq-api-key-here
+      - GROQ_MODEL=llama-3.3-70b-versatile
+      - FRONTEND_URL=http://localhost:8080
+      - BACKEND_WS_PORT=5001
+      - HOST=0.0.0.0
+      - PORT=8000
+      - LOG_LEVEL=info
+      - DEBUG=False
+      - RELOAD=false
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./EVIA-backend:/app
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - evia-network
+
+  # Frontend Application
+  frontend:
+    build:
+      context: ./EVIA-frontend
+      dockerfile: Dockerfile
+    container_name: evia-frontend
+    environment:
+      - VITE_BACKEND_URL=http://localhost:8000
+      - VITE_WS_URL=ws://localhost:8000
+    ports:
+      - "8080:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - evia-network
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  evia-network:
+    driver: bridge
