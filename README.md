@@ -243,14 +243,6 @@ docker-compose -f docker-compose.test.yml up --abort-on-container-exit
 - SQL injection prevention
 - XSS protection
 
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests
-5. Submit a pull request
-
 ## 📄 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
@@ -260,12 +252,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 **Flamur Maliqi**
 - GitHub: [@FlamurMaliqi](https://github.com/FlamurMaliqi)
 - LinkedIn: [Flamur Maliqi](https://linkedin.com/in/flamur-maliqi)
-
-## 🙏 Acknowledgments
-
-- Deepgram for speech-to-text capabilities
-- Groq for AI inference
-- The open-source community for amazing tools and libraries
 
 ---
 
