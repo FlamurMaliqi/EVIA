@@ -9,6 +9,10 @@
   <img src="https://img.shields.io/badge/Docker-24-blue?style=for-the-badge&logo=docker" />
 </div>
 
+<div align="center">
+  <h3>🎤 Real-time Voice Transcription • 🤖 AI-Powered Conversations • 👥 User Management</h3>
+</div>
+
 ## 🎯 Overview
 
 EVIA is a modern, full-stack AI voice assistant application that provides real-time voice transcription, intelligent responses, and seamless user management. Built with cutting-edge technologies, it offers a complete solution for voice-based interactions with AI.
@@ -24,35 +28,13 @@ EVIA is a modern, full-stack AI voice assistant application that provides real-t
 - **🔐 Secure Authentication** - JWT-based authentication with role-based access
 - **📊 Admin Dashboard** - Comprehensive administration interface
 
-## 🏗️ Architecture
-
-```
-┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│   Frontend      │    │   Backend       │    │   Database      │
-│   (React/TS)    │◄──►│   (FastAPI)     │◄──►│   (PostgreSQL)  │
-│   Port: 8080    │    │   Port: 8000    │    │   Port: 5432    │
-└─────────────────┘    └─────────────────┘    └─────────────────┘
-         │                       │                       │
-         │              ┌─────────────────┐              │
-         └──────────────►│     Redis       │◄─────────────┘
-                        │   (Cache)       │
-                        │   Port: 6379    │
-                        └─────────────────┘
-```
-
 ## 🚀 Quick Start
-
-### Prerequisites
-
-- Docker & Docker Compose
-- Node.js 18+ (for local development)
-- Python 3.8+ (for local development)
 
 ### Option 1: Docker (Recommended)
 
 ```bash
 # Clone the repository
-git clone <repository-url>
+git clone https://github.com/FlamurMaliqi/EVIA.git
 cd EVIA
 
 # Start all services
@@ -82,6 +64,22 @@ python run_server.py
 cd EVIA-frontend
 npm install
 npm run dev
+```
+
+## 🏗️ Architecture
+
+```
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│   Frontend      │    │   Backend       │    │   Database      │
+│   (React/TS)    │◄──►│   (FastAPI)     │◄──►│   (PostgreSQL)  │
+│   Port: 8080    │    │   Port: 8000    │    │   Port: 5432    │
+└─────────────────┘    └─────────────────┘    └─────────────────┘
+         │                       │                       │
+         │              ┌─────────────────┐              │
+         └──────────────►│     Redis       │◄─────────────┘
+                        │   (Cache)       │
+                        │   Port: 6379    │
+                        └─────────────────┘
 ```
 
 ## 📁 Project Structure
@@ -259,10 +257,9 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 👨‍💻 Author
 
-**Your Name**
-- GitHub: [@yourusername](https://github.com/yourusername)
-- LinkedIn: [Your LinkedIn](https://linkedin.com/in/yourprofile)
-- Portfolio: [Your Portfolio](https://yourportfolio.com)
+**Flamur Maliqi**
+- GitHub: [@FlamurMaliqi](https://github.com/FlamurMaliqi)
+- LinkedIn: [Flamur Maliqi](https://linkedin.com/in/flamur-maliqi)
 
 ## 🙏 Acknowledgments
 
